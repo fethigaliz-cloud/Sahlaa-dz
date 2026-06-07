@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Recharge Facile DZ</title>
+    <script src="https://unpkg.com/@zxing/library@0.19.1/umd/index.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+        }
+        .logo-container {
+            margin: 10px auto 15px auto;
+            max-width: 90px;
+        }
+        .logo-container img {
+            width: 100%;
+            height: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1a365d;
+            margin: 0 0 20px 0;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .operator-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 320px;
+            margin: 0 auto 20px auto;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .mobilis { background-color: #2ecc71; }
+        .djezzy { background-color: #e74c3c; }
+        .ooredoo { background-color: #f1c40f; color: #222; }
+        
+        #camera-card {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            background-color: #000;
+            position: relative;
+            aspect-ratio: 4/3;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .status-box {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 320px;
+            margin: 0 auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .result-input {
+            width: 90%;
+            padding: 10px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        #error-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            color: #ff6b6b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <img src="http://googleusercontent.com/generated_image_content/0" alt="Recharge Facile DZ Logo">
+    </div>
+
+    <h1>Recharge Facile DZ</h1>
+
+    <div class="operator-group">
+        <button class="btn mobilis" onclick="executerRecharge('*111*')">Mobilis ( *111*Code# )</button>
+        <button class="btn djezzy" onclick="executerRecharge('*705*')">Djezzy ( *705*Code# )</button>
+        <button class="btn ooredoo" onclick="executerRecharge('*101*')">Ooredoo ( *101*Code# )</button>
+    </div>
+
+    <div id="camera-card">
+        <video id="webcam" playsinline muted></video>
+        <div id="error-overlay">⚠️ Autorisez l'appareil photo dans les paramètres pour scanner les tickets.</div>
+    </div>
+
+    <div class="status-box">
+        <label for="code-detecte" style="font-size: 14px; color: #64748b;">Code détecté (Modifiable) :</label>
+        <input type="text" id="code-detecte" class="result-input" placeholder="En attente de lecture...">
+    </div>
+
+    <script>
+        const codeInput = document.getElementById('code-detecte');
+        const errorOverlay = document.getElementById('error-overlay');
+        const codeReader = new ZXing.BrowserMultiFormatReader();
+        let codeScanne = "";
+
+        function initialiserScanner() {
+            const constraints = { video: { facingMode: "environment" } };
+            
+            codeReader.decodeFromConstraints(constraints, 'webcam', (result, err
